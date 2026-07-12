@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Repo Reviewer — AI code review for any GitHub repo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="topbar-mark">
+    <span class="dot"></span>
+    <span>repo reviewer</span>
+  </div>
+  <div class="topbar-sub">gemini-powered code review</div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Point it at a repo.<br>Get a review, not a summary.</h1>
+    <p class="hero-sub">Paste a public GitHub repo URL. It reads the code, explains what it does, and proposes real fixes — ready to commit, or to open as a pull request.</p>
+
+    <form id="analyze-form" class="repo-form">
+      <input
+        id="repo-url"
+        type="text"
+        placeholder="https://github.com/owner/repo"
+        autocomplete="off"
+        required
+      />
+      <button type="submit" id="analyze-btn">Review this repo</button>
+    </form>
+
+    <details class="token-details">
+      <summary>Private repo, or hitting rate limits? Add a GitHub token</summary>
+      <p>A read-only <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">personal access token</a> is only sent with this request, never stored.</p>
+      <input id="github-token" type="password" placeholder="ghp_..." autocomplete="off" />
+    </details>
+
+    <!-- Signature element: pipeline / commit-graph -->
+    <div class="pipeline" id="pipeline" aria-hidden="true">
+      <div class="pipeline-line"></div>
+      <div class="pipeline-stage" data-stage="fetch">
+        <div class="pipeline-node"></div>
+        <div class="pipeline-label"><span class="hash">a1</span> fetch tree</div>
+      </div>
+      <div class="pipeline-stage" data-stage="read">
+        <div class="pipeline-node"></div>
+        <div class="pipeline-label"><span class="hash">f3</span> read files</div>
+      </div>
+      <div class="pipeline-stage" data-stage="summarize">
+        <div class="pipeline-node"></div>
+        <div class="pipeline-label"><span class="hash">c9</span> summarize</div>
+      </div>
+      <div class="pipeline-stage" data-stage="suggest">
+        <div class="pipeline-node"></div>
+        <div class="pipeline-label"><span class="hash">2e</span> suggest fixes</div>
+      </div>
+    </div>
+
+    <p id="status-line" class="status-line"></p>
+  </section>
+
+  <section id="results" class="results hidden">
+
+    <div class="result-card summary-card">
+      <div class="eyebrow">what it does</div>
+      <h2 id="repo-title"></h2>
+      <p id="repo-summary"></p>
+      <div id="tech-stack" class="tech-stack"></div>
+      <div class="meta-row" id="meta-row"></div>
+    </div>
+
+    <div id="custom-prompt-box" class="custom-prompt-box hidden">
+      <div class="eyebrow">ask for a specific change</div>
+      <div class="custom-prompt-row">
+        <input id="custom-prompt-input" type="text" placeholder="e.g. add input validation to server.js" autocomplete="off" />
+        <button id="custom-prompt-btn" type="button">Generate</button>
+      </div>
+      <p id="custom-prompt-status" class="custom-prompt-status"></p>
+    </div>
+
+    <div class="suggestions-header">
+      <div class="eyebrow">suggested changes</div>
+      <h2>Pick what to apply</h2>
+      <p class="muted">Each one is a full, ready-to-commit file. Select the ones you want, then open a pull request in one click.</p>
+    </div>
+
+    <p id="suggestions-loading" class="suggestions-loading hidden">Reading the code for concrete suggestions…</p>
+    <p id="suggestions-error" class="suggestions-error hidden"></p>
+    <div id="suggestions-list" class="suggestions-list"></div>
+
+  </section>
+
+  <section id="apply-bar" class="apply-bar hidden">
+    <div class="apply-bar-inner">
+      <span id="apply-count">0 selected</span>
+      <input id="apply-token" type="password" placeholder="GitHub token with repo write access" />
+      <button id="apply-btn">Open pull request</button>
+    </div>
+    <p id="apply-status" class="apply-status"></p>
+  </section>
+
+  <section id="error-banner" class="error-banner hidden"></section>
+</main>
+
+<footer>
+  <span>Runs locally · your Gemini key stays on your server · your GitHub token is never persisted</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
